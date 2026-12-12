@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="apple-touch-icon.png">
 <title>하루 지출 한도</title>
-<meta name="claude:search" content="체크카드 한 장과 신용카드 두 장(삼성카드, 국민카드)의 지출을 기록하고, 카드 결제일 기준 한 주기 동안 월 예산을 얼마나 썼는지 퍼센트와 진행 막대로 크게 보여 주는 개인 가계부 도구입니다. 다음 리셋일까지 남은 날을 D-day로 표시하고, 식비·카페·교통 같은 항목별 지출 합계와 비율을 막대로 보여 주며, 오늘 쓴 돈과 카드별 합계, 다음 달 청구 예정액, 날짜별 막대그래프를 보여 줍니다. 예산의 일정 비율이나 100%를 넘으면 경고와 STOP 화면을 띄웁니다. 월 예산 관리, 가계부 앱과 비슷합니다.">
+<meta name="claude:search" content="체크카드 한 장과 신용카드 두 장(삼성카드, 국민카드)의 지출을 기록하고, 카드 결제일 기준 한 주기 동안 월 예산을 얼마나 썼는지 퍼센트와 진행 막대로 크게 보여 주는 개인 가계부 도구입니다. 다음 리셋일까지 남은 날을 D-day로 표시하고, 월별 탭으로 지난달과 다음 달 기록을 오가며 볼 수 있고, 식비·카페·교통 같은 항목별 지출 합계와 비율을 막대로 보여 주며, 오늘 쓴 돈과 카드별 합계, 다음 달 청구 예정액, 날짜별 막대그래프를 보여 줍니다. 예산의 일정 비율이나 100%를 넘으면 경고와 STOP 화면을 띄웁니다. 월 예산 관리, 가계부 앱과 비슷합니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -137,6 +137,13 @@ summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weig
 .ctot{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-top:12px;font-weight:600}
 .ctot b{font-family:"Space Grotesk","Noto Sans KR",sans-serif;font-weight:500;font-size:24px}
 @media(max-width:480px){.crow{grid-template-columns:minmax(0,1fr) auto}.crow .cb{grid-column:1/-1;grid-row:2}}
+.mtabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin:-8px 0 18px;scroll-snap-type:x proximity}
+.mtabs button{flex:none;display:grid;justify-items:start;line-height:1.25;padding:6px 14px;min-height:54px;scroll-snap-align:center}
+.mtabs button b{font-weight:600;font-size:15px}
+.mtabs button small{font-size:13px;color:var(--sub)}
+.mtabs button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.mtabs button[aria-current=true] small{color:inherit;opacity:.8}
+.mtabs button.now:not([aria-current=true]){border:2px solid var(--ink)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -148,6 +155,7 @@ summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weig
       <button id="prev" aria-label="전날">‹</button><b id="dlab"></b><button id="next" aria-label="다음날">›</button><button id="today">오늘</button>
     </div>
   </div>
+  <nav class="mtabs" id="mtabs" aria-label="월별 보기"></nav>
   <div class="hero">
     <div>
       <div class="bud" id="bud"></div>
@@ -275,11 +283,28 @@ function cycle(dateStr){
 const cycTot=(cy,c)=>all().filter(e=>e.date>=cy.S&&e.date<=cy.E&&(!c||e.card===c)).reduce((a,e)=>a+e.amt,0);
 const dBetween=(a,b)=>Math.round((b-a)/DAY);
 
+const short=n=>n>=10000?(Math.round(n/1000)/10).toLocaleString('ko-KR')+'만원':won(n);
+let lastTab='';
+function renderTabs(cySel,today){
+  const cyNow=cycle(today);
+  let first=cycle(ymd(new Date(cyNow.s.getFullYear(),cyNow.s.getMonth()-1,cyNow.s.getDate())));
+  const dates=all().map(e=>e.date).sort();
+  if(dates.length&&dates[0]<first.S)first=cycle(dates[0]);
+  if(cySel.S<first.S)first=cySel;
+  const tabs=[];let c=first;
+  let endS=cycle(ymd(new Date(cyNow.s.getFullYear(),cyNow.s.getMonth()+12,cyNow.s.getDate()))).S;if(cySel.S>endS)endS=cySel.S;
+  for(let i=0;i<240&&c.S<=endS;i++){tabs.push(c);c=cycle(ymd(c.nx))}
+  $('mtabs').innerHTML=tabs.map(t=>{const tt=cycTot(t),isNow=t.S===cyNow.S,fut=t.S>cyNow.S;
+    return `<button type="button" data-s="${t.S}" class="${isNow?'now':''}" aria-current="${t.S===cySel.S}"><b>${String(t.s.getFullYear()).slice(2)}년 ${t.s.getMonth()+1}월${isNow?' · 지금':''}</b><small>${fut&&!tt?'예정':short(tt)}</small></button>`}).join('');
+  if(lastTab!==cySel.S){lastTab=cySel.S;const a=$('mtabs').querySelector('[aria-current=true]');if(a)$('mtabs').scrollLeft=a.offsetLeft-$('mtabs').clientWidth/2+a.offsetWidth/2}
+}
+
 function render(){
   const st=S.settings,today=ymd(new Date()),isToday=sel===today,d=parseD(sel);
   $('dlab').textContent=`${md(d)} (${'일월화수목금토'[d.getDay()]})${isToday?' 오늘':''}`;
 
   const cy=cycle(sel),cur=today>=cy.S&&today<=cy.E,past=today>cy.E;
+  renderTabs(cy,today);
   const ct=Object.fromEntries(CARDS.map(c=>[c.k,cycTot(cy,c.k)])),tot=CARDS.reduce((a,c)=>a+ct[c.k],0);
   const mb=st.mb,p=mb?Math.round(tot/mb*100):0,left=mb-tot;
   const lv=!mb?'':tot>mb?'over':tot>=mb*st.warn/100?'warn':'';
@@ -383,6 +408,7 @@ $('bkCopy').addEventListener('click',async()=>{const t=JSON.stringify(S);try{awa
 $('bkLoad').addEventListener('click',()=>{try{const j=JSON.parse($('bkIn').value);if(!j||typeof j.exp!=='object')throw 0;
   const ex={};for(const [k,e] of Object.entries(j.exp)){if(e&&typeof e.amt==='number'&&/^\d{4}-\d\d-\d\d$/.test(e.date))ex[k]=migExp(e)}
   S.exp={...S.exp,...ex};S.settings=migSet(j.settings||{});saveLocal();render();$('bkIn').value='';$('bkMsg').textContent=`복원했어요 (기록 ${Object.keys(ex).length}건)`}catch(e){$('bkMsg').textContent='백업 형식이 맞지 않아요'}});
+$('mtabs').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const c=cycle(b.dataset.s),t=ymd(new Date());sel=t>=c.S&&t<=c.E?t:c.S;render()});
 $('sReset').innerHTML=Array.from({length:31},(_,i)=>`<option value="${i+1}">${i+1}일</option>`).join('');
 chips();render();
 
