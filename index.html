@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="apple-touch-icon.png">
 <title>지출 기록</title>
-<meta name="claude:search" content="체크카드, 현금, 신용카드 두 장(삼성카드, 국민카드)의 지출을 기록하고, 카드 결제일 기준 한 주기 동안 월 예산을 얼마나 썼는지 퍼센트와 진행 막대로 크게 보여 주는 개인 가계부 도구입니다. 다음 리셋일까지 남은 날을 D-day로 표시하고, 월별 탭으로 지난달과 다음 달 기록을 오가며 볼 수 있고, 식비·카페·교통·할부 같은 항목별 지출 합계와 비율을 막대로 보여 주며, 오늘 쓴 돈과 카드별 합계, 다음 달 청구 예정액, 날짜별 막대그래프를 보여 줍니다. 예산의 일정 비율이나 100%를 넘으면 경고와 STOP 화면을 띄웁니다. 월 예산 관리, 가계부 앱과 비슷합니다.">
+<meta name="claude:search" content="체크카드, 현금, 신용카드 두 장(삼성카드, 국민카드)의 지출을 기록하고, 카드 결제일 기준 한 주기 동안 월 예산을 얼마나 썼는지 퍼센트와 진행 막대로 크게 보여 주는 개인 가계부 도구입니다. 다음 리셋일까지 남은 날을 D-day로 표시하고, 일자별 총 지출 목록과 월별 탭으로 지난달과 다음 달 기록을 오가며 볼 수 있고, 식비·카페·교통·할부 같은 항목별 지출 합계와 비율을 막대로 보여 주며, 오늘 쓴 돈과 카드별 합계, 다음 달 청구 예정액, 날짜별 막대그래프를 보여 줍니다. 예산의 일정 비율이나 100%를 넘으면 경고와 STOP 화면을 띄웁니다. 월 예산 관리, 가계부 앱과 비슷합니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -145,6 +145,16 @@ summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weig
 .mtabs button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .mtabs button[aria-current=true] small{color:inherit;opacity:.8}
 .mtabs button.now:not([aria-current=true]){border:2px solid var(--ink)}
+.dh{font-family:"Space Grotesk","Noto Sans KR",sans-serif;font-weight:500;font-size:20px;margin:32px 0 8px}
+.drow{display:grid;grid-template-columns:8.5em minmax(0,1fr) auto;gap:4px 14px;align-items:center;width:100%;min-height:52px;padding:8px 4px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;text-align:left}
+.drow.sel{background:light-dark(#dff1f7,#0f3d50)}
+.drow .dn{font-weight:600}.drow .dn small{display:block;font-weight:400;font-size:13px;color:var(--sub)}
+.drow .cb{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--bg)}
+.drow .cb i{display:block;height:100%}
+.drow .da{font-family:"Space Grotesk","Noto Sans KR",sans-serif;font-weight:500;font-size:18px;text-align:right;white-space:nowrap}
+.drow.zero .da,.drow.zero .dn{color:var(--sub);font-weight:400}
+.drow.hi .da{color:var(--hot)}
+@media(max-width:480px){.drow{grid-template-columns:minmax(0,1fr) auto}.drow .cb{grid-column:1/-1;grid-row:2}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -184,6 +194,8 @@ summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weig
   <div class="chart" id="chart"></div>
   <div class="axis"><span id="axS"></span><span id="axE"></span></div>
   <div class="legend"><span><i class="dot" style="background:var(--chk)"></i>체크카드</span><span><i class="dot" style="background:var(--cash)"></i>현금</span><span><i class="dot" style="background:var(--ss)"></i>삼성카드</span><span><i class="dot" style="background:var(--kb)"></i>국민카드</span><span>점선: 하루 평균</span></div>
+  <h3 class="dh">일자별 총 지출</h3>
+  <div id="daily"></div>
 </div></section>
 
 <section class="band"><div class="wrap cols">
@@ -340,6 +352,11 @@ function render(){
   const per=cy.days.map(k=>{const v=CARDS.map(c=>dayTot(k,c.k));return [k,v,v.reduce((a,b)=>a+b,0)]});
   const maxD=Math.max(1,avg*2,...per.map(x=>x[2]));
   $('chart').innerHTML=per.map(([k,v,t])=>{const kd=parseD(k);return `<button type="button" data-d="${k}" class="${k===sel?'sel':''} ${k>today?'fut':''}" aria-label="${md(kd)} ${won(t)}" title="${md(kd)} ${won(t)}">${CARDS.map((c,j)=>[c,v[j]]).reverse().map(([c,x])=>`<span style="height:${x/maxD*100}%;background:var(--${c.k})"></span>`).join('')}</button>`}).join('')+(avg?`<div class="lim" style="bottom:${avg/maxD*100}%"><em>평균 ${won(avg)}</em></div>`:'');
+  const shown=per.filter(([k])=>k<=today).reverse(),dmax=Math.max(1,...shown.map(x=>x[2]));
+  $('daily').innerHTML=shown.length?shown.map(([k,v,t])=>{const kd=parseD(k),n=all().filter(e=>e.date===k).length;
+    return `<button type="button" class="drow ${k===sel?'sel':''} ${t?'':'zero'} ${avg&&t>avg*1.5?'hi':''}" data-d="${k}"><span class="dn">${md(kd)} (${'일월화수목금토'[kd.getDay()]})${k===today?' 오늘':''}<small>${n?n+'건':'지출 없음'}</small></span>
+    <span class="cb" title="${CARDS.map((c,j)=>c.s+' '+won(v[j])).join(' · ')}">${CARDS.map((c,j)=>v[j]?`<i style="width:${v[j]/dmax*100}%;background:var(--${c.k})"></i>`:'').join('')}</span><span class="da">${won(t)}</span></button>`}).join('')
+    :'<p class="empty">아직 지난 날이 없어요.</p>';
   $('axS').textContent=`${cy.s.getMonth()+1}/${cy.s.getDate()}`;$('axE').textContent=`${cy.e.getMonth()+1}/${cy.e.getDate()}`;
 
   $('ltitle').textContent=`${md(d)} 기록`;
@@ -396,6 +413,7 @@ $('seg').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b
 const shift=n=>{const d=parseD(sel);d.setDate(d.getDate()+n);sel=ymd(d);render()};
 $('prev').addEventListener('click',()=>shift(-1));$('next').addEventListener('click',()=>shift(1));
 $('today').addEventListener('click',()=>{sel=ymd(new Date());render()});
+$('daily').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;sel=b.dataset.d;render();$('ltitle').scrollIntoView({block:'start'})});
 $('chart').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;sel=b.dataset.d;render()});
 $('log').addEventListener('click',async e=>{const b=e.target.closest('[data-del]');if(!b)return;const id=b.dataset.del;lastDel=[id,S.exp[id]];await delExp(id);render();
   $('tMsg').textContent=`${won(lastDel[1].amt)} 기록을 지웠어요`;$('toast').className='on';clearTimeout(tt);tt=setTimeout(()=>$('toast').className='',6000)});
