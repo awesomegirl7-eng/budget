@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="지출 한도">
+<meta name="apple-mobile-web-app-title" content="지출 기록">
 <meta name="theme-color" content="#dff1f7">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="apple-touch-icon.png">
-<title>하루 지출 한도</title>
-<meta name="claude:search" content="체크카드, 현금, 신용카드 두 장(삼성카드, 국민카드)의 지출을 기록하고, 카드 결제일 기준 한 주기 동안 월 예산을 얼마나 썼는지 퍼센트와 진행 막대로 크게 보여 주는 개인 가계부 도구입니다. 다음 리셋일까지 남은 날을 D-day로 표시하고, 월별 탭으로 지난달과 다음 달 기록을 오가며 볼 수 있고, 식비·카페·교통 같은 항목별 지출 합계와 비율을 막대로 보여 주며, 오늘 쓴 돈과 카드별 합계, 다음 달 청구 예정액, 날짜별 막대그래프를 보여 줍니다. 예산의 일정 비율이나 100%를 넘으면 경고와 STOP 화면을 띄웁니다. 월 예산 관리, 가계부 앱과 비슷합니다.">
+<title>지출 기록</title>
+<meta name="claude:search" content="체크카드, 현금, 신용카드 두 장(삼성카드, 국민카드)의 지출을 기록하고, 카드 결제일 기준 한 주기 동안 월 예산을 얼마나 썼는지 퍼센트와 진행 막대로 크게 보여 주는 개인 가계부 도구입니다. 다음 리셋일까지 남은 날을 D-day로 표시하고, 월별 탭으로 지난달과 다음 달 기록을 오가며 볼 수 있고, 식비·카페·교통·할부 같은 항목별 지출 합계와 비율을 막대로 보여 주며, 오늘 쓴 돈과 카드별 합계, 다음 달 청구 예정액, 날짜별 막대그래프를 보여 줍니다. 예산의 일정 비율이나 100%를 넘으면 경고와 STOP 화면을 띄웁니다. 월 예산 관리, 가계부 앱과 비슷합니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -151,7 +151,7 @@ summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weig
 <body>
 <section class="band"><div class="wrap">
   <div class="top">
-    <div><h1>하루 지출 한도</h1><div class="st" id="store">기록은 이 브라우저에만 저장돼요</div></div>
+    <div><h1>지출 기록</h1><div class="st" id="store">기록은 이 브라우저에만 저장돼요</div></div>
     <div class="dnav">
       <button id="prev" aria-label="전날">‹</button><b id="dlab"></b><button id="next" aria-label="다음날">›</button><button id="today">오늘</button>
     </div>
@@ -238,7 +238,7 @@ summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weig
 const CARDS=[{k:'chk',n:'체크카드',s:'체크'},{k:'cash',n:'현금',s:'현금'},{k:'ss',n:'삼성카드',s:'삼성',cr:1},{k:'kb',n:'국민카드',s:'국민',cr:1}];
 const CR=CARDS.filter(c=>c.cr);
 const CN=Object.fromEntries(CARDS.map(c=>[c.k,c]));
-const CATS=['식비','카페','교통','쇼핑','생활','교육','술·모임','구독','기타'];
+const CATS=['식비','카페','교통','쇼핑','생활','교육','술·모임','구독','할부','기타'];
 // chk/ss/kb(하루 한도)는 화면에서 뺐지만 저장값은 그대로 보존
 const DEF={inc:3000000,fix:900000,sav:800000,chk:25000,ss:8000,kb:7000,ssM:200000,kbM:200000,warn:80,mb:2000000,reset:12};
 const KEY='daylimit-v1';
