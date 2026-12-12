@@ -10,14 +10,14 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="apple-touch-icon.png">
 <title>하루 지출 한도</title>
-<meta name="claude:search" content="체크카드 한 장과 신용카드 두 장(삼성카드, 국민카드)의 지출을 기록하고, 카드 결제일 기준 한 주기 동안 월 예산을 얼마나 썼는지 퍼센트와 진행 막대로 크게 보여 주는 개인 가계부 도구입니다. 다음 리셋일까지 남은 날을 D-day로 표시하고, 월별 탭으로 지난달과 다음 달 기록을 오가며 볼 수 있고, 식비·카페·교통 같은 항목별 지출 합계와 비율을 막대로 보여 주며, 오늘 쓴 돈과 카드별 합계, 다음 달 청구 예정액, 날짜별 막대그래프를 보여 줍니다. 예산의 일정 비율이나 100%를 넘으면 경고와 STOP 화면을 띄웁니다. 월 예산 관리, 가계부 앱과 비슷합니다.">
+<meta name="claude:search" content="체크카드, 현금, 신용카드 두 장(삼성카드, 국민카드)의 지출을 기록하고, 카드 결제일 기준 한 주기 동안 월 예산을 얼마나 썼는지 퍼센트와 진행 막대로 크게 보여 주는 개인 가계부 도구입니다. 다음 리셋일까지 남은 날을 D-day로 표시하고, 월별 탭으로 지난달과 다음 달 기록을 오가며 볼 수 있고, 식비·카페·교통 같은 항목별 지출 합계와 비율을 막대로 보여 주며, 오늘 쓴 돈과 카드별 합계, 다음 달 청구 예정액, 날짜별 막대그래프를 보여 줍니다. 예산의 일정 비율이나 100%를 넘으면 경고와 STOP 화면을 띄웁니다. 월 예산 관리, 가계부 앱과 비슷합니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#e6f5fa);--sub:light-dark(#3d5c68,#9cc0cc);
 --card:light-dark(#ffffff,#0c3242);--line:light-dark(#b9dbe6,#1d4a5c);
---chk:light-dark(#0f7ea3,#55c3e6);--ss:light-dark(#d9620c,#ff9d4d);--kb:light-dark(#6a45c2,#ab90ff);--hot:#ff2e7e;--warn:light-dark(#b88700,#ffd04d)}
+--chk:light-dark(#0f7ea3,#55c3e6);--ss:light-dark(#d9620c,#ff9d4d);--kb:light-dark(#6a45c2,#ab90ff);--cash:light-dark(#4f6670,#b9cdd5);--hot:#ff2e7e;--warn:light-dark(#b88700,#ffd04d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -62,7 +62,8 @@ ul.brk{list-style:none;margin:0;padding:0;display:grid;gap:4px}
 ul.brk li{display:flex;align-items:center;gap:8px;font-size:15px}
 ul.brk b{margin-left:auto;font-family:"Space Grotesk","Noto Sans KR",sans-serif;font-weight:500}
 ul.brk small{color:var(--sub);font-size:13px;margin-left:4px}
-.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border-top:1px solid var(--line);padding-top:14px}
+.cols3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:560px){.cols3{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}}
 .cols3 div{display:grid;gap:2px}
 .cols3 span{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--sub)}
 .cols3 b{font-family:"Space Grotesk","Noto Sans KR",sans-serif;font-weight:500;font-size:clamp(16px,4.2vw,20px);white-space:nowrap}
@@ -74,10 +75,10 @@ ul.brk small{color:var(--sub);font-size:13px;margin-left:4px}
 .kp .big{font-size:clamp(26px,3.4vw,32px);line-height:1.1;white-space:nowrap}
 
 form.add{background:var(--card);border-radius:18px;padding:20px;display:grid;gap:12px;align-content:start}
-.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.seg button{padding:0 6px}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.seg button{padding:0 4px;font-size:15px}
 .seg button[aria-pressed=true]{color:#fff;border-color:transparent}
-#c-chk[aria-pressed=true]{background:var(--chk)}#c-ss[aria-pressed=true]{background:var(--ss)}#c-kb[aria-pressed=true]{background:var(--kb)}
+#c-chk[aria-pressed=true]{background:var(--chk)}#c-cash[aria-pressed=true]{background:var(--cash);color:light-dark(#fff,#06222e)}#c-ss[aria-pressed=true]{background:var(--ss)}#c-kb[aria-pressed=true]{background:var(--kb)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{min-height:38px;padding:0 12px;border-radius:20px;font-size:14px}
 .chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -164,6 +165,7 @@ summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weig
     <form class="add" id="add">
       <div class="seg" id="seg">
         <button type="button" id="c-chk" data-k="chk" aria-pressed="true">체크카드</button>
+        <button type="button" id="c-cash" data-k="cash" aria-pressed="false">현금</button>
         <button type="button" id="c-ss" data-k="ss" aria-pressed="false">삼성카드</button>
         <button type="button" id="c-kb" data-k="kb" aria-pressed="false">국민카드</button>
       </div>
@@ -181,7 +183,7 @@ summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weig
   <div class="figs" id="figs"></div>
   <div class="chart" id="chart"></div>
   <div class="axis"><span id="axS"></span><span id="axE"></span></div>
-  <div class="legend"><span><i class="dot" style="background:var(--chk)"></i>체크카드</span><span><i class="dot" style="background:var(--ss)"></i>삼성카드</span><span><i class="dot" style="background:var(--kb)"></i>국민카드</span><span>점선: 하루 평균</span></div>
+  <div class="legend"><span><i class="dot" style="background:var(--chk)"></i>체크카드</span><span><i class="dot" style="background:var(--cash)"></i>현금</span><span><i class="dot" style="background:var(--ss)"></i>삼성카드</span><span><i class="dot" style="background:var(--kb)"></i>국민카드</span><span>점선: 하루 평균</span></div>
 </div></section>
 
 <section class="band"><div class="wrap cols">
@@ -193,7 +195,7 @@ summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weig
     <h2>예산 설정</h2>
     <p class="tip">삼성카드·국민카드 대금이 체크카드 계좌에서 빠져나가는 날, 그 돈은 기록하지 마세요. 이미 카드로 쓸 때 기록했으니 또 적으면 이중으로 잡힙니다. 대신 위의 ‘계좌에 남겨 둘 돈’만큼은 꼭 남겨 두세요.</p>
     <div class="set">
-      <label class="f">월 예산 (세 카드 합계)<input id="sMb" inputmode="numeric"></label>
+      <label class="f">월 예산 (전체 합계)<input id="sMb" inputmode="numeric"></label>
       <label class="f">카드 리셋일 (매월)<select id="sReset"></select></label>
       <label class="f">삼성카드 월 한도<input id="sSsM" inputmode="numeric"></label>
       <label class="f">국민카드 월 한도<input id="sKbM" inputmode="numeric"></label>
@@ -224,7 +226,7 @@ summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weig
 
 <section class="band alt"><div class="wrap">
   <h2 id="ctitle">항목별 지출</h2>
-  <div class="legend" style="margin:-6px 0 8px"><span>막대 색은 카드:</span><span><i class="dot" style="background:var(--chk)"></i>체크</span><span><i class="dot" style="background:var(--ss)"></i>삼성</span><span><i class="dot" style="background:var(--kb)"></i>국민</span></div>
+  <div class="legend" style="margin:-6px 0 8px"><span>막대 색은 결제수단:</span><span><i class="dot" style="background:var(--chk)"></i>체크</span><span><i class="dot" style="background:var(--cash)"></i>현금</span><span><i class="dot" style="background:var(--ss)"></i>삼성</span><span><i class="dot" style="background:var(--kb)"></i>국민</span></div>
   <div id="cats2"></div>
 </div></section>
 
@@ -233,10 +235,10 @@ summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weig
 
 <script>
 {
-const CARDS=[{k:'chk',n:'체크카드',s:'체크'},{k:'ss',n:'삼성카드',s:'삼성',cr:1},{k:'kb',n:'국민카드',s:'국민',cr:1}];
+const CARDS=[{k:'chk',n:'체크카드',s:'체크'},{k:'cash',n:'현금',s:'현금'},{k:'ss',n:'삼성카드',s:'삼성',cr:1},{k:'kb',n:'국민카드',s:'국민',cr:1}];
 const CR=CARDS.filter(c=>c.cr);
 const CN=Object.fromEntries(CARDS.map(c=>[c.k,c]));
-const CATS=['식비','카페','교통','쇼핑','생활','술·모임','구독','기타'];
+const CATS=['식비','카페','교통','쇼핑','생활','교육','술·모임','구독','기타'];
 // chk/ss/kb(하루 한도)는 화면에서 뺐지만 저장값은 그대로 보존
 const DEF={inc:3000000,fix:900000,sav:800000,chk:25000,ss:8000,kb:7000,ssM:200000,kbM:200000,warn:80,mb:2000000,reset:12};
 const KEY='daylimit-v1';
@@ -324,7 +326,7 @@ function render(){
     return `<div><span><i class="dot" style="background:var(--${c.k})"></i>${c.n}</span><b>${won(ct[c.k])}</b><small class="${mp>100?'hot':''}">${ml?`카드 한도의 ${mp}%`:`예산의 ${mb?Math.round(ct[c.k]/mb*100):0}%`}</small></div>`}).join('')}</div>`;
 
   const dv=CARDS.map(c=>dayTot(sel,c.k)),dt=dv.reduce((a,b)=>a+b,0);
-  $('kDay').innerHTML=`<div><div class="kl">${isToday?'오늘':md(d)} 쓴 돈 · 세 카드 합계</div><div class="num big">${won(dt)}</div></div>
+  $('kDay').innerHTML=`<div><div class="kl">${isToday?'오늘':md(d)} 쓴 돈 · 전체 합계</div><div class="num big">${won(dt)}</div></div>
   <ul class="brk">${CARDS.map((c,i)=>`<li><i class="dot" style="background:var(--${c.k})"></i><span>${c.n}</span><b>${won(dv[i])}</b></li>`).join('')}</ul>`;
 
   // 주기별 그래프
@@ -347,7 +349,7 @@ function render(){
   // 항목별 지출 (이 주기)
   $('ctitle').textContent=`항목별 지출 · ${md(cy.s)} ~ ${md(cy.e)}`;
   const inCy=all().filter(e=>e.date>=cy.S&&e.date<=cy.E),byCat={};
-  for(const e of inCy){const c=byCat[e.cat]||(byCat[e.cat]={t:0,n:0,chk:0,ss:0,kb:0});c.t+=e.amt;c.n++;c[CN[e.card]?e.card:'ss']+=e.amt}
+  for(const e of inCy){const c=byCat[e.cat]||(byCat[e.cat]={t:0,n:0,...Object.fromEntries(CARDS.map(x=>[x.k,0]))});c.t+=e.amt;c.n++;c[CN[e.card]?e.card:'ss']+=e.amt}
   const rows=Object.entries(byCat).sort((a,b)=>b[1].t-a[1].t),cmax=rows.length?rows[0][1].t:1;
   $('cats2').innerHTML=rows.length?rows.map(([k,c])=>`<div class="crow"><div class="cn">${esc(k)}<small>${c.n}건</small></div>
     <div class="cb" title="${CARDS.map(x=>x.s+' '+won(c[x.k])).join(' · ')}">${CARDS.map(x=>c[x.k]?`<i style="width:${c[x.k]/cmax*100}%;background:var(--${x.k})"></i>`:'').join('')}</div>
