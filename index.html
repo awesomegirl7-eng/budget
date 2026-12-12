@@ -287,7 +287,8 @@ const short=n=>n>=10000?(Math.round(n/1000)/10).toLocaleString('ko-KR')+'만원'
 let lastTab='';
 function renderTabs(cySel,today){
   const cyNow=cycle(today);
-  let first=cycle(ymd(new Date(cyNow.s.getFullYear(),cyNow.s.getMonth()-1,cyNow.s.getDate())));
+  // 지난 달은 기록이 있을 때만 탭으로 남김
+  let first=cyNow;
   const dates=all().map(e=>e.date).sort();
   if(dates.length&&dates[0]<first.S)first=cycle(dates[0]);
   if(cySel.S<first.S)first=cySel;
