@@ -47,6 +47,8 @@ button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:
 .stats div{background:#f4f5f6;border-radius:10px;padding:8px 10px}
 .stats span{display:block;font-size:12px;color:var(--mute)}
 .stats b{font-size:28px}
+.stats .pos{background:#fff1ea;box-shadow:inset 0 0 0 1.5px var(--acc)}
+.stats .pos b{color:var(--acc)}
 .dots{display:grid;grid-template-columns:repeat(17,minmax(0,1fr));gap:4px}
 .dot{aspect-ratio:1;border-radius:50%;border:1.5px solid var(--line)}
 .dot.d{background:var(--ink);border-color:var(--ink)}
@@ -108,7 +110,7 @@ svg text{font:13px Geist,"Pretendard Variable",sans-serif;fill:var(--mute)}
    <div><span>오늘 컨택 시도</span><b class="num" id="sToday">–</b></div>
    <div><span>누적 컨택 시도</span><b class="num" id="sCum">–</b></div>
    <div><span>남은 영업일</span><b class="num" id="sLeft">–</b></div>
-   <div><span>하루 목표</span><b class="num" id="sNeed">–</b></div>
+   <div class="pos"><span>긍정 검토</span><b class="num" id="sPos">–</b></div>
   </div>
  </div>
  <table>
@@ -176,7 +178,7 @@ function render(anim){
  $('sToday').textContent=R.today?R.today.d:'–';
  $('sCum').textContent=R.cum;
  $('sLeft').textContent=R.left+'일';
- $('sNeed').textContent=(R.remain?R.need:0)+'건';
+ $('sPos').textContent=R.p+'건';
 
  // sheet-style table
  $('tb').innerHTML=R.rows.map(r=>{
